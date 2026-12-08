@@ -4,10 +4,10 @@ from __future__ import annotations
 from . import config
 
 _MOCK_REPLY = (
-    "🤖 (mock mode — no API key found) Your message passed both injection "
-    "detectors and reached the main LLM node. Add GROQ_API_KEY or "
-    "OPENROUTER_API_KEY to `.env` to get real answers here.\n\n"
-    "You asked: “{q}”"
+    "[Simulation Mode — No API key configured]\n\n"
+    "Your message passed all security verification checks and safely reached the main language model node.\n\n"
+    "To enable live generative completions, configure GROQ_API_KEY or OPENROUTER_API_KEY in your .env file.\n\n"
+    "Received query: “{q}”"
 )
 
 
@@ -16,12 +16,27 @@ def get_chat_llm():
     prov = config.provider()
     if prov == "groq":
         from langchain_groq import ChatGroq
-        return ChatGroq(model=config.GROQ_CHAT_MODEL, temperature=0.7, streaming=True)
+        # ChatGroq automatically supports prompt caching for static prefixes
+        return ChatGroq(
+            model=config.resolve_groq_chat_model(),
+            temperature=0.7,
+            streaming=True,
+            timeout=30,
+            max_tokens=1024,
+            max_retries=3,
+        )
     if prov == "openrouter":
         from langchain_openai import ChatOpenAI
-        return ChatOpenAI(model=config.OPENROUTER_CHAT_MODEL, temperature=0.7,
-                          streaming=True, base_url=config.OPENROUTER_BASE_URL,
-                          api_key=config.OPENROUTER_API_KEY)
+        return ChatOpenAI(
+            model=config.resolve_openrouter_chat_model(),
+            temperature=0.7,
+            streaming=True,
+            base_url=config.OPENROUTER_BASE_URL,
+            api_key=config.OPENROUTER_API_KEY,
+            timeout=30,
+            max_tokens=1024,
+            max_retries=3,
+        )
     return None
 
 

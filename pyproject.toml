@@ -1,7 +1,20 @@
 [project]
 name = "gaurdbot"
 version = "0.1.0"
-description = "Add your description here"
+description = "GuardBot injection-guarded chat application"
 readme = "README.md"
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "langchain>=0.3",
+    "langgraph>=0.2",
+    "langchain-groq>=0.2",
+    "langchain-openai>=0.2",
+    "transformers>=4.44",
+    "torch>=2.3",
+    "huggingface-hub>=0.24",
+    "streamlit>=1.37",
+    "python-dotenv>=1.0",
+    "pandas>=2.0",
+    "pyarrow>=15",
+]
+
